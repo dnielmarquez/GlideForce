@@ -5,6 +5,9 @@ import type { Member, MemberFormData } from '@/lib/admin/types';
 import { createClient } from '@/utils/supabase/client';
 import AdminIcon from './AdminIcon';
 import { formatClassTime } from '@/lib/admin/utils';
+import { getMemberStarLots } from '@/app/actions/stars';
+import { STAR_VALIDITY_DAYS, daysUntil, formatExpiryDate, sessionsLabel } from '@/lib/starLots';
+import type { StarLotSummary } from '@/types';
 
 interface Props {
   member: Member;
@@ -98,6 +101,19 @@ export default function MemberDetailModal({ member, isEdit: initEdit, onClose, o
     }
     loadBookings();
   }, [member.id]);
+
+  const [lots, setLots] = useState<StarLotSummary[]>([]);
+  const [loadingLots, setLoadingLots] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMemberStarLots(member.id).then((data) => {
+      if (cancelled) return;
+      setLots(data);
+      setLoadingLots(false);
+    });
+    return () => { cancelled = true; };
+  }, [member.id, member.stars]);
 
   return (
     <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -213,6 +229,38 @@ export default function MemberDetailModal({ member, isEdit: initEdit, onClose, o
                 <div style={{ fontSize: 11, color: 'var(--orange)', fontWeight: 600 }}>Equivale a</div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--orange)' }}>{isEdit ? form.stars : member.stars} sesiones</div>
               </div>
+            </div>
+
+            {isEdit && form.stars > member.stars && (
+              <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>
+                Las {form.stars - member.stars} sesiones agregadas vencen en {STAR_VALIDITY_DAYS} días.
+              </div>
+            )}
+
+            {/* Vigencia por lotes */}
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>Vigencia</div>
+              {loadingLots ? (
+                <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Cargando…</div>
+              ) : lots.length === 0 ? (
+                <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Sin sesiones disponibles.</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {lots.map((l) => {
+                    const soon = l.expires_at ? daysUntil(l.expires_at) <= 7 : false;
+                    return (
+                      <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: 10, border: '1.5px solid var(--border)', background: 'var(--bg)', fontSize: 12.5, fontWeight: 600 }}>
+                        <span>{sessionsLabel(l.remaining)}</span>
+                        <span style={{ color: l.expires_at ? (soon ? '#C4376D' : 'var(--text)') : 'var(--text-muted)' }}>
+                          {l.expires_at
+                            ? `Vence el ${formatExpiryDate(l.expires_at)} (${daysUntil(l.expires_at)} d)`
+                            : 'Sin vencimiento'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 

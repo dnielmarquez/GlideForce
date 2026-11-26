@@ -1,8 +1,70 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/utils/supabase/admin';
-import { sendClassReminderEmail } from '@/lib/email';
+import { sendClassReminderEmail, sendStarsExpiringEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
+
+const EXPIRY_NOTICE_DAYS = 7;
+
+/**
+ * 1. Expires due star lots (idempotent; pg_cron normally does this hourly).
+ * 2. Emails members whose stars expire within EXPIRY_NOTICE_DAYS, once per lot.
+ * Errors are logged and never break the class-reminder cron.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function processStarExpirations(adminSupabase: any) {
+  let lotsExpired = 0;
+  let expiryEmailsSent = 0;
+
+  try {
+    const { data: expiredCount, error: expErr } = await adminSupabase.rpc('expire_star_lots');
+    if (expErr) console.error('[CronReminders] expire_star_lots failed:', expErr);
+    else lotsExpired = expiredCount ?? 0;
+
+    const now = new Date();
+    const limit = new Date(now.getTime() + EXPIRY_NOTICE_DAYS * 86_400_000);
+
+    const { data: lots, error: lotsErr } = await adminSupabase
+      .from('star_lots')
+      .select('id, member_id, remaining, expires_at')
+      .gt('remaining', 0)
+      .is('expiry_notified_at', null)
+      .not('expires_at', 'is', null)
+      .gt('expires_at', now.toISOString())
+      .lte('expires_at', limit.toISOString())
+      .order('expires_at', { ascending: true });
+
+    if (lotsErr) throw lotsErr;
+
+    // Group by member: one email with the total and the earliest expiry date
+    const byMember = new Map<string, { ids: string[]; amount: number; expiresAt: string }>();
+    for (const lot of lots ?? []) {
+      const entry = byMember.get(lot.member_id);
+      if (entry) {
+        entry.ids.push(lot.id);
+        entry.amount += lot.remaining;
+      } else {
+        byMember.set(lot.member_id, { ids: [lot.id], amount: lot.remaining, expiresAt: lot.expires_at });
+      }
+    }
+
+    for (const [memberId, info] of byMember) {
+      const sent = await sendStarsExpiringEmail(memberId, info.amount, info.expiresAt);
+      if (!sent) continue;
+
+      const { error: markErr } = await adminSupabase
+        .from('star_lots')
+        .update({ expiry_notified_at: new Date().toISOString() })
+        .in('id', info.ids);
+      if (markErr) console.error(`[CronReminders] Failed to mark lots notified for ${memberId}:`, markErr);
+      expiryEmailsSent++;
+    }
+  } catch (err) {
+    console.error('[CronReminders] Star expiration processing failed:', err);
+  }
+
+  return { lots_expired: lotsExpired, expiry_emails_sent: expiryEmailsSent };
+}
 
 export async function GET(request: NextRequest) {
   // 1. Security Check
@@ -81,10 +143,14 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // 5. Star expiration (backup for pg_cron) + "expiring in 7 days" emails
+    const starStats = await processStarExpirations(adminSupabase);
+
     return NextResponse.json({
       success: true,
       processed: remindersToSend.length,
-      sent_successfully: successCount
+      sent_successfully: successCount,
+      ...starStats,
     });
 
   } catch (error: any) {

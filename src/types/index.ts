@@ -34,6 +34,10 @@ export type StarTransaction = Database['public']['Tables']['star_transactions'][
 export type Settings = Database['public']['Tables']['settings']['Row']
 export type Package = Database['public']['Tables']['packages']['Row']
 export type Payment = Database['public']['Tables']['payments']['Row']
+export type StarLot = Database['public']['Tables']['star_lots']['Row']
+
+/** Active star lot as shown in the UI (expires_at null = legacy stars that never expire) */
+export type StarLotSummary = Pick<StarLot, 'id' | 'source' | 'amount' | 'remaining' | 'expires_at' | 'created_at'>
 
 // ─── Insert types ─────────────────────────────────────────────────────────────
 

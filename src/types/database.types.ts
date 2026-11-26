@@ -18,7 +18,8 @@ export type SessionStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancell
 export type BookingStatus = 'confirmed' | 'cancelled' | 'completed' | 'no_show'
 export type CancellationReason = 'member' | 'admin' | 'session_cancelled'
 export type WaitlistStatus = 'waiting' | 'offered' | 'confirmed' | 'expired' | 'cancelled'
-export type StarTransactionType = 'star_purchase' | 'booking_charged' | 'cancellation_refund' | 'admin_adjustment' | 'welcome_bonus'
+export type StarTransactionType = 'star_purchase' | 'booking_charged' | 'cancellation_refund' | 'admin_adjustment' | 'welcome_bonus' | 'expiration'
+export type StarLotSource = 'purchase' | 'bonus' | 'adjustment' | 'refund' | 'refund_grace' | 'legacy'
 export type StarReferenceType = 'booking' | 'session' | 'manual'
 export type WaitlistMinutes = 0 | 15 | 30 | 45
 export type PaymentPurpose = 'star_purchase' | 'class_booking'
@@ -367,6 +368,63 @@ export type Database = {
         }
       }
 
+      // ── star_lots ────────────────────────────────────────────────
+      // Written only by DB triggers/functions (see supabase/migrations/*_star_expiration.sql)
+      star_lots: {
+        Row: {
+          id: string
+          member_id: string
+          source_transaction_id: string | null
+          source: StarLotSource
+          amount: number
+          remaining: number
+          expires_at: string | null   // null = legacy stars, never expire
+          expired_at: string | null
+          expiry_notified_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          member_id: string
+          source_transaction_id?: string | null
+          source: StarLotSource
+          amount: number
+          remaining: number
+          expires_at?: string | null
+          expired_at?: string | null
+          expiry_notified_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          expiry_notified_at?: string | null
+        }
+      }
+
+      // ── star_lot_consumptions ────────────────────────────────────
+      star_lot_consumptions: {
+        Row: {
+          id: string
+          transaction_id: string
+          lot_id: string
+          member_id: string
+          amount: number
+          refunded: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          transaction_id: string
+          lot_id: string
+          member_id: string
+          amount: number
+          refunded?: number
+          created_at?: string
+        }
+        Update: {
+          refunded?: number
+        }
+      }
+
       // ── settings ─────────────────────────────────────────────────
       settings: {
         Row: {
@@ -387,6 +445,9 @@ export type Database = {
           updated_by: string | null
           star_price_cop: number
           class_price_cop: number
+          star_validity_days: number
+          star_refund_grace_days: number
+          star_expiration_started_at: string
         }
         Insert: {
           id?: number

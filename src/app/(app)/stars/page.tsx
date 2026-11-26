@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createClient } from '@/utils/supabase/client';
 import PageTransition from '@/components/PageTransition';
-import { getStarPricing, initStarPurchase } from '@/app/actions/stars';
+import { getStarPricing, initStarPurchase, getMyStarLots } from '@/app/actions/stars';
 import { validateCouponAction } from '@/app/actions/coupons';
 import { getPackages } from '@/app/actions/packages';
-import type { Package } from '@/types';
+import { STAR_VALIDITY_DAYS, daysUntil, formatExpiryDate, nextExpiry, sessionsLabel } from '@/lib/starLots';
+import type { Package, StarLotSummary } from '@/types';
 
 // Extend window for Wompi widget type
 declare global {
@@ -80,6 +81,8 @@ export default function StarsPage() {
 
     const [filter, setFilter] = useState("Todas");
     const [balance, setBalance] = useState<number>(0);
+    const [lots, setLots] = useState<StarLotSummary[]>([]);
+    const [showLots, setShowLots] = useState(false);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [history, setHistory] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -154,6 +157,9 @@ export default function StarsPage() {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
 
+        // Active lots first: this also processes any due expirations so the balance below is accurate
+        setLots(await getMyStarLots());
+
         // Fetch Balance
         const { data: profile } = await supabase.from('profiles').select('stars_balance').eq('id', user.id).single();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -224,6 +230,9 @@ export default function StarsPage() {
     useEffect(() => {
         loadData();
     }, [loadData]);
+
+    const upcomingExpiry = nextExpiry(lots);
+    const expirySoon = upcomingExpiry ? daysUntil(upcomingExpiry.expiresAt) <= 7 : false;
 
     const filteredHistory = filter === "Todas"
         ? history
@@ -353,6 +362,35 @@ export default function StarsPage() {
                                 </div>
                                 <p className="text-sm text-on-surface-variant/70 mt-3 font-medium leading-snug max-w-[200px]">Equivale a {balance} sesiones de pilates reformer</p>
                             </div>
+
+                            {upcomingExpiry && (
+                                <div className={`relative z-10 mt-5 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold border ${expirySoon ? 'bg-red-50 text-red-700 border-red-100' : 'bg-surface-container-low text-on-surface-variant border-surface-container'}`}>
+                                    <span className="material-symbols-outlined text-base leading-none" style={{ fontVariationSettings: "'FILL' 1" }}>schedule</span>
+                                    <span>
+                                        {sessionsLabel(upcomingExpiry.amount)} {upcomingExpiry.amount === 1 ? 'vence' : 'vencen'} el <strong>{formatExpiryDate(upcomingExpiry.expiresAt)}</strong>
+                                        {expirySoon && ` (en ${daysUntil(upcomingExpiry.expiresAt)} ${daysUntil(upcomingExpiry.expiresAt) === 1 ? 'día' : 'días'})`}
+                                    </span>
+                                </div>
+                            )}
+
+                            {lots.length > 1 && (
+                                <div className="relative z-10 mt-3">
+                                    <button onClick={() => setShowLots((v) => !v)} className="text-xs font-bold text-primary-container flex items-center gap-1">
+                                        {showLots ? 'Ocultar vigencias' : 'Ver vigencia de mis sesiones'}
+                                        <span className="material-symbols-outlined text-sm">{showLots ? 'expand_less' : 'expand_more'}</span>
+                                    </button>
+                                    {showLots && (
+                                        <ul className="mt-2 space-y-1.5">
+                                            {lots.map((l) => (
+                                                <li key={l.id} className="flex justify-between text-xs font-medium text-on-surface-variant bg-surface-container-low rounded-lg px-3 py-2">
+                                                    <span className="font-bold text-on-surface">{sessionsLabel(l.remaining)}</span>
+                                                    <span>{l.expires_at ? `Vence el ${formatExpiryDate(l.expires_at)}` : 'Sin vencimiento'}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            )}
                         </div>
                         <button onClick={() => { setShowTopUp(true); setWidgetError(null); }} className="bg-primary-container w-full py-5 rounded-full text-white font-bold text-lg shadow-[0_8px_16px_rgba(234,112,52,0.2)] flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
                             <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>add_circle</span>
@@ -580,6 +618,9 @@ export default function StarsPage() {
                                             {finalCreditedStars} {finalCreditedStars === 1 ? 'sesión' : 'sesiones'}
                                         </span>
                                     </div>
+                                    <p className="text-[11px] text-on-surface-variant font-medium px-1">
+                                        Las sesiones compradas tienen una vigencia de {STAR_VALIDITY_DAYS} días a partir de la compra.
+                                    </p>
                                 </div>
                             </div>
 

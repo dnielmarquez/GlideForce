@@ -475,3 +475,76 @@ export async function sendClassReminderEmail(
   }
 }
 
+/**
+ * 5. Stars Expiring Soon Email to User (7 days before)
+ * Returns true when the email was sent, so the caller can mark the lots as notified.
+ */
+export async function sendStarsExpiringEmail(
+  memberId: string,
+  amount: number,
+  expiresAt: string
+): Promise<boolean> {
+  const adminSupabase = createAdminClient() as any;
+
+  try {
+    const { data: profile } = await adminSupabase
+      .from('profiles')
+      .select('full_name, email')
+      .eq('id', memberId)
+      .single();
+
+    if (!profile?.email) throw new Error('User profile/email not found for stars expiring email.');
+
+    const formattedDate = new Date(expiresAt).toLocaleDateString('es-CO', {
+      timeZone: 'America/Bogota',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+    const sessionsText = `${amount} ${amount === 1 ? 'sesión' : 'sesiones'}`;
+    const appUrl = process.env.NEXT_PUBLIC_SITE_URL || '';
+
+    const html = `
+      <div style="font-family: sans-serif; max-width: 600px; padding: 30px; border: 1px solid #ea7034; border-radius: 20px; background-color: #ffffff; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h1 style="color: #ea7034; margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.5px;">Glideforce</h1>
+          <p style="color: #666; margin: 4px 0 0 0; font-size: 14px; font-weight: 600;">Tus sesiones están por vencer</p>
+        </div>
+        <div style="height: 1px; background-color: #f0f0f0; margin-bottom: 24px;"></div>
+
+        <h2 style="color: #333; font-size: 20px; font-weight: 800; margin-top: 0; text-align: left;">¡Hola ${profile.full_name}!</h2>
+        <p style="font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 20px; text-align: left;">
+          Tienes <strong>${sessionsText}</strong> que vencen el <strong style="text-transform: capitalize;">${formattedDate}</strong>.
+          Reserva tus clases antes de esa fecha para no perderlas.
+        </p>
+
+        <div style="background-color: #FEF0E6; border-left: 4px solid #ea7034; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: left; font-size: 14px; color: #555;">
+          Recuerda que las sesiones tienen una vigencia de 60 días a partir de su compra o asignación.
+        </div>
+
+        ${appUrl ? `
+        <div style="text-align: center; margin: 24px 0;">
+          <a href="${appUrl}/classes" style="background-color: #ea7034; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 999px; font-weight: 800; font-size: 15px; display: inline-block;">Reservar una clase</a>
+        </div>` : ''}
+
+        <div style="height: 1px; background-color: #f0f0f0; margin-top: 24px; margin-bottom: 20px;"></div>
+        <p style="font-size: 12px; color: #999; text-align: center; margin: 0;">
+          Glideforce — Studio de Fitness. Todos los derechos reservados.
+        </p>
+      </div>
+    `;
+
+    const result = await sendEmail({
+      to: profile.email,
+      subject: `⏳ Tienes ${sessionsText} por vencer · Glideforce`,
+      html,
+      text: `Hola ${profile.full_name}, tienes ${sessionsText} que vencen el ${formattedDate}. Reserva tus clases antes de esa fecha para no perderlas.`,
+    });
+
+    return result.success;
+  } catch (err) {
+    console.error('[EmailService] Error in sendStarsExpiringEmail:', err);
+    return false;
+  }
+}
+

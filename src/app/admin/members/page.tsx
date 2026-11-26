@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/client';
 import type { Member, MemberFormData } from '@/lib/admin/types';
 import MembersTable from '@/components/admin/MembersTable';
 import Toast from '@/components/admin/Toast';
+import { adminAdjustStars } from '@/app/actions/stars';
 import type { ToastState } from '@/lib/admin/types';
 
 function generateInitials(name: string) {
@@ -65,30 +66,47 @@ export default function MembersPage() {
   };
 
   const handleSave = async (id: string, form: MemberFormData) => {
+    const previous = members.find((m) => m.id === id);
+    const newStars = form.stars === undefined
+      ? undefined
+      : (typeof form.stars === 'string' ? parseInt(form.stars) : form.stars);
+
     // 1. Optimistic UI update
     setMembers((prev) =>
       prev.map((m) =>
-        m.id === id ? { ...m, ...form, stars: typeof form.stars === 'string' ? parseInt(form.stars) : (form.stars ?? m.stars) } : m
+        m.id === id ? { ...m, ...form, stars: newStars ?? m.stars } : m
       )
     );
     showToast('Guardando cambios...');
 
-    // 2. Map frontend partial form back to Supabase profile row
+    // 2. Map frontend partial form back to Supabase profile row.
+    // stars_balance is NOT written here: it can only change through star_transactions (DB-enforced).
     const updateData: Record<string, unknown> = {};
     if (form.name !== undefined) updateData.full_name = form.name;
     if (form.email !== undefined) updateData.email = form.email;
     if (form.phone !== undefined) updateData.phone = form.phone;
     if (form.status !== undefined) updateData.status = form.status === 'activa' ? 'active' : 'inactive';
-    if (form.stars !== undefined) updateData.stars_balance = typeof form.stars === 'string' ? parseInt(form.stars) : form.stars;
 
-    const { error } = await supabase.from('profiles').update(updateData as never).eq('id', id);
-
-    if (error) {
-      console.error('Error updating member:', error);
-      showToast('Error al actualizar: ' + error.message);
-    } else {
-      showToast('Cambios guardados exitosamente');
+    if (Object.keys(updateData).length > 0) {
+      const { error } = await supabase.from('profiles').update(updateData as never).eq('id', id);
+      if (error) {
+        console.error('Error updating member:', error);
+        showToast('Error al actualizar: ' + error.message);
+        return;
+      }
     }
+
+    // 3. Star balance changes go through the ledger (creates/consumes expiring lots)
+    if (newStars !== undefined && previous && newStars !== previous.stars) {
+      const res = await adminAdjustStars(id, newStars);
+      if ('error' in res) {
+        setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, stars: previous.stars } : m)));
+        showToast('Error al ajustar sesiones: ' + res.error);
+        return;
+      }
+    }
+
+    showToast('Cambios guardados exitosamente');
   };
 
   if (loading) {

@@ -5,6 +5,33 @@ import { createAdminClient } from '@/utils/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { sendBookingEmails, sendCancellationNotificationToAdmin } from '@/lib/email';
 
+const INSUFFICIENT_STARS_MSG = 'No tienes sesiones vigentes suficientes. Algunas de tus sesiones pueden haber vencido.';
+
+/** True when the star_lots DB trigger rejected a debit for lack of non-expired stars. */
+function isInsufficientStarsError(err: unknown): boolean {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const e = err as any;
+    return typeof e?.message === 'string' && e.message.includes('INSUFFICIENT_STARS');
+}
+
+/** One booking_charged row per session (reference_id = session id) so refunds can find their lots. */
+function buildSessionCharges(
+    memberId: string,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sessions: any[],
+    note: string,
+    costOverride?: number
+) {
+    return sessions.map((s) => ({
+        member_id: memberId,
+        amount: -(costOverride ?? (s.stars_cost || 1)),
+        type: 'booking_charged',
+        reference_id: s.id,
+        reference_type: 'session',
+        note,
+    }));
+}
+
 export async function getOccupiedMachines(sessionId: string) {
     const adminSupabase = createAdminClient();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -101,19 +128,20 @@ export async function processBooking(
 
             const adminSupabase = createAdminClient();
 
-            // Log the literal transaction (Trigger will auto-deduct profile)
+            // One charge per session so each refund can return stars to the lot they came from.
+            // A single bulk insert is atomic: if the DB trigger finds insufficient valid stars, nothing is charged.
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const { error: txErr } = await (adminSupabase as any)
                 .from('star_transactions')
-                .insert({
-                    member_id: user.id,
-                    amount: -totalCost,
-                    type: 'booking_charged',
-                    reference_id: sessionIds[0],
-                    reference_type: 'session',
-                    note: `Reserva de ${sessionIds.length} clases recurrentes`
-                });
-            if (txErr) throw txErr;
+                .insert(buildSessionCharges(user.id, sessions, sessions.length > 1
+                    ? `Reserva de ${sessions.length} clases recurrentes`
+                    : 'Reserva de clase'));
+            if (txErr) {
+                if (isInsufficientStarsError(txErr)) {
+                    return { error: INSUFFICIENT_STARS_MSG };
+                }
+                throw txErr;
+            }
         }
 
         // 5. Finally, insert or update the booking locks!
@@ -661,19 +689,22 @@ export async function adminBookSpots(
             }
 
             const adminSupabase = createAdminClient();
-            // Debit the user's stars
+            // Debit the user's stars — one charge per booked session (atomic bulk insert)
             const { error: txErr } = await (adminSupabase as any)
                 .from('star_transactions')
-                .insert({
-                    member_id: memberId,
-                    amount: -totalStarsCost,
-                    type: 'booking_charged',
-                    reference_id: sessionId,
-                    reference_type: 'session',
-                    note: `Reserva administrativa forzada de ${bookingsToInsert.length} clases`
-                });
+                .insert(buildSessionCharges(
+                    memberId,
+                    bookingsToInsert.map((b) => ({ id: b.session_id })),
+                    `Reserva administrativa forzada de ${bookingsToInsert.length} clases`,
+                    currentSession.stars_cost || 1
+                ));
 
-            if (txErr) throw txErr;
+            if (txErr) {
+                if (isInsufficientStarsError(txErr)) {
+                    return { error: `El usuario no tiene sesiones vigentes suficientes (${totalStarsCost} requeridas). Algunas pueden haber vencido.` };
+                }
+                throw txErr;
+            }
         }
 
         const adminSupabase = createAdminClient();
@@ -757,7 +788,8 @@ export async function adminCancelBooking(
                 .insert({
                     member_id: booking.member_id,
                     amount: 1, // always give exactly 1 star only!
-                    type: 'admin_adjustment',
+                    // cancellation_refund → the DB returns the star to the lot it was charged from
+                    type: 'cancellation_refund',
                     reference_id: booking.session_id,
                     reference_type: 'session',
                     note: 'Reembolso administrativo manual (1 sesión)'

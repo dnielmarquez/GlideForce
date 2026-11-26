@@ -8,6 +8,8 @@ import PageTransition from '@/components/PageTransition';
 import { processBooking, cancelBooking, getOccupiedMachines, getRecurringSessionsForBooking } from '@/app/actions/booking';
 import { initiateBookingPayment } from '@/app/actions/payments';
 import { validateCouponAction } from '@/app/actions/coupons';
+import { getMyStarLots } from '@/app/actions/stars';
+import { daysUntil, formatExpiryDate, nextExpiry, sessionsLabel } from '@/lib/starLots';
 
 // Extend window for Wompi widget
 declare global { interface Window { WidgetCheckout?: any; } }
@@ -40,6 +42,7 @@ function BookingContent({ id }: { id: string }) {
     const [machineList, setMachineList] = useState<any[]>([]);
     const [occupied, setOccupied] = useState<string[]>([]);
     const [stars, setStars] = useState<number>(0);
+    const [starsExpiry, setStarsExpiry] = useState<{ amount: number; expiresAt: string } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
     const [selected, setSelected] = useState<string | null>(null);
@@ -133,6 +136,9 @@ function BookingContent({ id }: { id: string }) {
             // 4. Fetch Logged-in User Profile Stars
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
+                // Lots first: processes due expirations so the balance read below is accurate
+                const myLots = await getMyStarLots();
+                setStarsExpiry(nextExpiry(myLots));
                 const { data: profile } = await supabase.from('profiles').select('stars_balance').eq('id', user.id).single();
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 setStars((profile as any)?.stars_balance || 0);
@@ -809,7 +815,14 @@ function BookingContent({ id }: { id: string }) {
                     <section className="bg-surface-container-low md:bg-surface-container-lowest p-6 rounded-2xl border border-surface-container flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="bg-primary-container text-white w-10 h-10 flex items-center justify-center flex-shrink-0 rounded-full"><span className="material-symbols-outlined text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>star</span></div>
-                            <div><p className="font-bold text-lg leading-tight">Tienes {stars} Sesiones</p></div>
+                            <div>
+                                <p className="font-bold text-lg leading-tight">Tienes {stars} Sesiones</p>
+                                {starsExpiry && daysUntil(starsExpiry.expiresAt) <= 7 && (
+                                    <p className="text-xs font-semibold text-red-600 mt-1">
+                                        {sessionsLabel(starsExpiry.amount)} {starsExpiry.amount === 1 ? 'vence' : 'vencen'} el {formatExpiryDate(starsExpiry.expiresAt)}
+                                    </p>
+                                )}
+                            </div>
                         </div>
                     </section>
 
