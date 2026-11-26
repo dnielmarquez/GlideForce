@@ -177,7 +177,7 @@ export default function RegisterPage() {
             {/* Mobile Header & Main Form Area */}
             <div className="flex flex-col flex-grow bg-white md:max-h-[80vh] md:overflow-y-auto">
                 <div className="md:hidden flex flex-col items-center">
-                    <LogoHeader title="Glideforce Pilates Studio" subtitle="Crea tu cuenta" className="pb-2" />
+                    <LogoHeader title="Glideforce Pilates Studio" subtitle="Crea Tu Cuenta" className="pb-2" />
                     <p className="text-xs text-on-surface-variant text-center px-6 pb-4 font-medium leading-relaxed">
                         Revisa Bandeja de Entrada | La Carpeta de Spams | Confirma Tu Correo
                     </p>
