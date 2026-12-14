@@ -84,7 +84,7 @@ export default function LoginPage() {
             {/* Mobile Header & Main Form Area */}
             <div className="flex flex-col flex-grow bg-white">
                 <div className="md:hidden">
-                    <LogoHeader title="Glideforce Pilates Studio" subtitle={resentEmail ? "Verifica tu correo" : "Entra y reserva tu clase"} />
+                    <LogoHeader title="Glideforce Pilates Studio" subtitle={resentEmail ? "Verifica tu correo" : "Entra y Reserva tu Clase"} />
                 </div>
                 <main className="flex-grow px-8 pb-12 flex flex-col justify-center">
                     <div className="w-full max-w-md mx-auto space-y-8 mt-8 md:mt-0">
@@ -94,7 +94,7 @@ export default function LoginPage() {
                                 {resentEmail ? 'Verifica tu Cuenta' : 'Iniciar Sesión'}
                             </h2>
                             <p className="text-on-surface-variant font-medium mt-2">
-                                {resentEmail ? 'Confirma tu dirección de correo' : 'Entra y reserva tu clase'}
+                                {resentEmail ? 'Confirma tu dirección de correo' : 'Entra y Reserva tu Clase'}
                             </p>
                         </div>
 
