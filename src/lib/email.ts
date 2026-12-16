@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { createAdminClient } from '../utils/supabase/admin';
+import { bookingConfirmationHtml, bookingSessionsHtml, type BookingEmailSession } from './emailTemplates';
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -107,85 +108,43 @@ export async function sendBookingEmails(
       }
     }
 
-    // D. Build Session Blocks for HTML
-    const sessionBlocks = sessions.map((s: any) => {
-      const formattedDate = formatEmailDate(s.date);
-      const formattedTime = formatEmailTime(s.start_time);
-      const instructorName = s.instructors?.name || 'Instructor';
-      return {
+    // D. Cancellation window and star validity, so the email matches the rules the app enforces
+    const { data: settings } = await adminSupabase
+      .from('settings')
+      .select('cancel_time, star_validity_days')
+      .single();
+    const cancelHours = Math.round(((settings?.cancel_time ?? 1080) / 60) * 10) / 10;
+    const validityDays = settings?.star_validity_days ?? 60;
+
+    // E. Build session cards (sorted by date/time) — shared with the admin notification
+    const emailSessions: BookingEmailSession[] = [...sessions]
+      .sort((a: any, b: any) => `${a.date}${a.start_time}`.localeCompare(`${b.date}${b.start_time}`))
+      .map((s: any) => ({
         title: s.title,
-        instructorName,
-        date: formattedDate,
-        time: formattedTime,
-        duration: s.duration_minutes || 60,
-        machineLabel
-      };
+        instructorName: s.instructors?.name || 'Instructora',
+        date: s.date,
+        startTime: s.start_time,
+        durationMinutes: s.duration_minutes || 60,
+        machineLabel,
+      }));
+    const sessionsHtml = bookingSessionsHtml(emailSessions);
+
+    // F. Send Confirmation to User
+    const userHtml = bookingConfirmationHtml({
+      fullName: profile.full_name,
+      sessions: emailSessions,
+      cancelHours,
+      validityDays,
     });
-
-    const sessionsHtml = sessionBlocks.map((b: any) => `
-      <div style="background-color: #FEF0E6; border-left: 4px solid #ea7034; border-radius: 12px; padding: 18px; margin-bottom: 16px; text-align: left;">
-        <h3 style="color: #ea7034; font-size: 16px; font-weight: 800; margin: 0 0 10px 0;">${b.title}</h3>
-        <table style="width: 100%; font-size: 14px; border-collapse: collapse; color: #555;">
-          <tr>
-            <td style="padding: 4px 0; font-weight: 700; width: 100px;">Entrenadora:</td>
-            <td style="padding: 4px 0;">${b.instructorName}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; font-weight: 700;">Fecha:</td>
-            <td style="padding: 4px 0; text-transform: capitalize;">${b.date}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; font-weight: 700;">Hora:</td>
-            <td style="padding: 4px 0;">${b.time} (${b.duration} min)</td>
-          </tr>
-          ${b.machineLabel ? `
-          <tr>
-            <td style="padding: 4px 0; font-weight: 700;">Máquina:</td>
-            <td style="padding: 4px 0; font-weight: 800; color: #ea7034;">${b.machineLabel}</td>
-          </tr>` : `
-          <tr>
-            <td style="padding: 4px 0; font-weight: 700;">Ubicación:</td>
-            <td style="padding: 4px 0; font-style: italic; color: #666;">Orden de llegada</td>
-          </tr>`}
-        </table>
-      </div>
-    `).join('');
-
-    // E. Send Confirmation to User
-    const userHtml = `
-      <div style="font-family: sans-serif; max-width: 600px; padding: 30px; border: 1px solid #ea7034; border-radius: 20px; background-color: #ffffff; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-        <div style="text-align: center; margin-bottom: 24px;">
-          <h1 style="color: #ea7034; margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.5px;">Glideforce</h1>
-          <p style="color: #666; margin: 4px 0 0 0; font-size: 14px; font-weight: 600;">Reserva Confirmada</p>
-        </div>
-        <div style="height: 1px; background-color: #f0f0f0; margin-bottom: 24px;"></div>
-        
-        <h2 style="color: #333; font-size: 20px; font-weight: 800; margin-top: 0; text-align: left;">¡Hola ${profile.full_name}!</h2>
-        <p style="font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 20px; text-align: left;">
-          Tu lugar ha sido asegurado con éxito. Aquí tienes los detalles de tu reserva:
-        </p>
-
-        ${sessionsHtml}
-        
-        <p style="font-size: 14px; color: #666; line-height: 1.6; margin-top: 24px; text-align: left;">
-          Recuerda llegar 5 minutos antes de la clase. Si necesitas cancelar, recuerda hacerlo dentro del plazo permitido para recibir tu reembolso. Ten presente que las clases tienen una vigencia de 60 días.
-        </p>
-        
-        <div style="height: 1px; background-color: #f0f0f0; margin-top: 24px; margin-bottom: 20px;"></div>
-        <p style="font-size: 12px; color: #999; text-align: center; margin: 0;">
-          Glideforce — Studio de Fitness. Todos los derechos reservados.
-        </p>
-      </div>
-    `;
 
     await sendEmail({
       to: profile.email,
       subject: `Reserva Confirmada · Glideforce`,
       html: userHtml,
-      text: `Hola ${profile.full_name}, tu reserva ha sido confirmada para ${sessions.map((s: any) => s.title).join(', ')}.`,
+      text: `Hola ${profile.full_name}, ¡gracias por tu reserva! ${sessions.map((s: any) => s.title).join(', ')}\n- Por favor llega 10 min antes de la clase\n- Trae medias para Pilates (hay a la venta en el estudio si las necesitas)\n- Política de cancelación: ${cancelHours} horas antes de la clase\n- Vigencia de clases: ${validityDays} días\n¡Te esperamos!`,
     });
 
-    // F. Optionally Send Notification to Admin (only if triggered by user)
+    // G. Optionally Send Notification to Admin (only if triggered by user)
     if (notifyAdmin) {
       const adminHtml = `
         <div style="font-family: sans-serif; max-width: 600px; padding: 30px; border: 1px solid #ea7034; border-radius: 20px; background-color: #ffffff; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
