@@ -114,7 +114,7 @@ export default function MembersTable({ members, onSave }: MembersTableProps) {
                 title="Ver detalles"
                 onClick={() => { setSelected(m); setOpenEdit(false); }}
                 style={{ width: 32, height: 32, borderRadius: 8, border: '1.5px solid var(--border)', background: 'var(--bg)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', transition: 'all 0.15s' }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--orange-light)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--orange)'; }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--soft-bg)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--orange)'; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)'; }}
               >
                 <AdminIcon name="layout" size={13} />

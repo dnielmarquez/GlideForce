@@ -501,7 +501,7 @@ export default function StarsPage() {
                                                     onClick={() => setSelectedPackageId(pkg.id)}
                                                     className={`flex flex-col items-center justify-between p-3.5 rounded-2xl border-2 transition-all relative overflow-hidden text-left ${
                                                         isSelected
-                                                            ? 'border-primary-container bg-primary-container/5 text-on-surface shadow-md ring-1 ring-primary-container'
+                                                            ? 'border-primary-container bg-gray-100 text-on-surface shadow-md ring-1 ring-primary-container'
                                                             : 'border-surface-container bg-white text-on-surface-variant hover:border-primary-container/30 hover:bg-surface-container-low'
                                                     }`}
                                                 >
@@ -609,7 +609,7 @@ export default function StarsPage() {
                                         <span className="text-on-surface">{formatCop(finalTotalCop)}</span>
                                     </div>
 
-                                    <div className="flex justify-between items-center font-bold text-primary-container mt-1 bg-primary-container/5 rounded-xl px-3 py-2 text-xs">
+                                    <div className="flex justify-between items-center font-bold text-primary mt-1 bg-gray-100 rounded-xl px-3 py-2 text-xs">
                                         <span className="flex items-center gap-1">
                                             <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>stars</span>
                                             Recibirás en tu cuenta:

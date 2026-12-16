@@ -298,7 +298,7 @@ export default function TransactionsPage() {
                             <div>
                                 <span style={{
                                     fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 99,
-                                    background: r.purpose === 'star_purchase' ? '#FDF0E8' : '#E8F1FD',
+                                    background: r.purpose === 'star_purchase' ? '#F3F4F6' : '#E8F1FD',
                                     color: r.purpose === 'star_purchase' ? 'var(--orange)' : '#2563EB',
                                     border: '1.5px solid',
                                     borderColor: r.purpose === 'star_purchase' ? 'var(--orange-mid)' : '#BFDBFE',

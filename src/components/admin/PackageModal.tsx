@@ -321,7 +321,7 @@ export default function PackageModal({ packageToEdit, onClose, onSave }: Props) 
                   {discountPercent > 0 && (
                     <span
                       style={{
-                        background: 'var(--orange-light)',
+                        background: 'var(--soft-bg)',
                         color: 'var(--orange)',
                         fontSize: 11,
                         fontWeight: 800,

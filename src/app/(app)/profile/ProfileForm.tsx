@@ -127,7 +127,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
                 <div className="mt-3 flex items-center gap-2">
                     <span className={`text-xs font-bold px-3 py-1 rounded-full ${
                         profile.role === 'admin'
-                            ? 'bg-orange-100 text-orange-700'
+                            ? 'bg-gray-100 text-orange-700'
                             : profile.role === 'instructor'
                             ? 'bg-teal-100 text-teal-700'
                             : 'bg-surface-container text-on-surface-variant'

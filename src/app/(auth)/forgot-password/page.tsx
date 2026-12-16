@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
                             <h2 className="text-3xl font-black text-on-surface">Correo enviado</h2>
                         </div>
                         <div className="w-full max-w-md space-y-6 text-center">
-                            <div className="mx-auto w-20 h-20 rounded-full bg-orange-50 flex items-center justify-center border-2 border-orange-100 mb-8 animate-in zoom-in duration-500">
+                            <div className="mx-auto w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center border-2 border-gray-200 mb-8 animate-in zoom-in duration-500">
                                 <span className="material-symbols-outlined text-primary-container" style={{ fontSize: 40 }}>send</span>
                             </div>
 

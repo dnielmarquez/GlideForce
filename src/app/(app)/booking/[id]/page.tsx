@@ -326,7 +326,7 @@ function BookingContent({ id }: { id: string }) {
         } else if (userBooking.status === 'completed') { 
             userBookingStatusLabel = 'Completada'; userBookingBadgeClass = 'bg-gray-100 text-gray-700'; canBook = false; 
         } else if (userBooking.status === 'no_show') {
-            userBookingStatusLabel = 'Inasistencia'; userBookingBadgeClass = 'bg-orange-100 text-orange-700'; canBook = false;
+            userBookingStatusLabel = 'Inasistencia'; userBookingBadgeClass = 'bg-gray-100 text-orange-700'; canBook = false;
         }
     } else if (isFinished) {
         canBook = false;
@@ -426,7 +426,7 @@ function BookingContent({ id }: { id: string }) {
                                             <label className="text-[10px] font-extrabold uppercase tracking-widest text-on-surface-variant">
                                                 Reservar varias clases
                                             </label>
-                                            <span className="bg-primary-container/10 text-primary-container text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                            <span className="bg-gray-100 text-primary text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
                                                 Recurrente
                                             </span>
                                         </div>
@@ -659,7 +659,7 @@ function BookingContent({ id }: { id: string }) {
                             className="bg-white w-full max-w-sm rounded-[2rem] md:rounded-[2.5rem] p-5 md:p-8 flex flex-col shadow-2xl max-h-[85vh]"
                         >
                             <div className="flex-1 overflow-y-auto no-scrollbar py-2 my-2 space-y-4 text-center">
-                                <div className="w-12 h-12 md:w-16 md:h-16 mx-auto bg-primary-container/10 rounded-full flex items-center justify-center mb-2 md:mb-3">
+                                <div className="w-12 h-12 md:w-16 md:h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-2 md:mb-3">
                                     <span className="material-symbols-outlined text-primary-container text-3xl md:text-4xl" style={{ fontVariationSettings: "'FILL' 1, 'wght' 700" }}>check_circle</span>
                                 </div>
                                 <h2 className="text-xl md:text-2xl font-black text-on-surface mb-2 md:mb-3 tracking-tight">¡Genial!</h2>
@@ -692,7 +692,7 @@ function BookingContent({ id }: { id: string }) {
                             {cancelResult ? (
                                 <div className="flex-1 flex flex-col justify-between min-h-0 w-full">
                                     <div className="flex-1 overflow-y-auto no-scrollbar py-2 my-2 space-y-4 w-full text-center">
-                                        <div className={`w-12 h-12 md:w-16 md:h-16 mx-auto rounded-full flex items-center justify-center mb-2 md:mb-3 ${cancelResult.refunded ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600'}`}>
+                                        <div className={`w-12 h-12 md:w-16 md:h-16 mx-auto rounded-full flex items-center justify-center mb-2 md:mb-3 ${cancelResult.refunded ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-orange-600'}`}>
                                             <span className="material-symbols-outlined text-2xl md:text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>
                                                 {cancelResult.refunded ? 'check_circle' : 'info'}
                                             </span>
@@ -776,7 +776,7 @@ function BookingContent({ id }: { id: string }) {
                                 </div>
                             </div>
                             <div className="flex flex-col items-end gap-2">
-                                <div className="bg-primary-container/10 px-4 py-2 rounded-full">
+                                <div className="bg-gray-100 px-4 py-2 rounded-full">
                                     <span className="text-primary font-bold text-sm">En Vivo</span>
                                 </div>
                                 {userBookingStatusLabel && (

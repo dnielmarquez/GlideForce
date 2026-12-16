@@ -17,6 +17,7 @@
   --orange: #E8682A;
   --orange-hover: #D45A1E;
   --orange-light: #FDF0E8;
+  --soft-bg: #F3F4F6;        /* fondo suave gris (antes tono durazno) */
   --orange-mid: #F5C4A1;
   --bg: #F5F3EF;
   --sidebar-bg: #1C1917;
@@ -506,7 +507,7 @@
 }
 
 .cal-cell:hover {
-  background: var(--orange-light);
+  background: var(--soft-bg);
 }
 
 /* ─── Class events ───────────────────────────────────────────────────────── */
@@ -929,7 +930,7 @@
 .day-pill:hover {
   border-color: var(--orange);
   color: var(--orange);
-  background: var(--orange-light);
+  background: var(--soft-bg);
 }
 
 .day-pill.selected {
@@ -1044,12 +1045,12 @@
 
 .instructor-option:hover {
   border-color: var(--orange);
-  background: var(--orange-light);
+  background: var(--soft-bg);
 }
 
 .instructor-option.selected {
   border-color: var(--orange);
-  background: var(--orange-light);
+  background: var(--soft-bg);
 }
 
 .instr-avatar {
@@ -1181,7 +1182,7 @@
   border-radius: 99px;
   font-size: 11px;
   font-weight: 700;
-  background: var(--orange-light);
+  background: var(--soft-bg);
   color: var(--orange);
   gap: 4px;
 }
@@ -1649,7 +1650,7 @@
 }
 
 .ranking-rank.top-3 {
-  background: #FEF0E6;
+  background: var(--soft-bg);
   border-color: #FDCFB4;
   color: var(--orange);
 }

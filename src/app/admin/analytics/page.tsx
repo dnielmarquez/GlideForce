@@ -650,7 +650,7 @@ export default function AnalyticsPage() {
                             <span style={{
                               fontSize: 11,
                               fontWeight: 800,
-                              background: '#FEF0E6',
+                              background: '#F3F4F6',
                               color: 'var(--orange)',
                               padding: '2px 7px',
                               borderRadius: 99,

@@ -96,7 +96,7 @@ function PaymentResultContent() {
         loading: {
             icon: 'progress_activity',
             iconColor: 'text-primary-container',
-            bgColor: 'bg-primary-container/10',
+            bgColor: 'bg-gray-100',
             title: 'Verificando pago...',
             subtitle: 'Esto puede tardar unos segundos.',
             spin: true,
@@ -198,7 +198,7 @@ export default function PaymentResultPage() {
         <Suspense fallback={
             <div className="min-h-screen bg-surface-container-low flex flex-col items-center justify-center p-6">
                 <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-10 flex flex-col items-center text-center shadow-2xl">
-                    <div className="w-24 h-24 bg-primary-container/10 rounded-full flex items-center justify-center mb-8">
+                    <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-8">
                         <span className="material-symbols-outlined text-5xl text-primary-container animate-spin">progress_activity</span>
                     </div>
                     <h1 className="text-2xl font-black text-on-surface mb-3 tracking-tight">Verificando pago...</h1>

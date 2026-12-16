@@ -200,7 +200,7 @@ export default function MemberDetailModal({ member, isEdit: initEdit, onClose, o
           {/* Stars */}
           <div className="form-section">
             <div className="form-section-title">Sesiones</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '16px 18px', background: 'var(--orange-light)', borderRadius: 12, border: '1.5px solid var(--orange-mid)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '16px 18px', background: 'var(--soft-bg)', borderRadius: 12, border: '1.5px solid var(--orange-mid)' }}>
               <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--orange)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <AdminIcon name="star" size={22} />
               </div>
@@ -288,7 +288,7 @@ export default function MemberDetailModal({ member, isEdit: initEdit, onClose, o
               upcoming.length === 0
                 ? <div style={{ textAlign: 'center', padding: '28px 0', color: 'var(--text-muted)', fontSize: 13, fontWeight: 500 }}>Sin clases reservadas próximamente</div>
                 : upcoming.map((c, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--orange-light)', borderRadius: 10, marginBottom: 8, border: '1.5px solid var(--orange-mid)' }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', background: 'var(--soft-bg)', borderRadius: 10, marginBottom: 8, border: '1.5px solid var(--orange-mid)' }}>
                     <div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--orange)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', flexShrink: 0 }}>
                       <AdminIcon name="calendar" size={16} />
                     </div>

@@ -1116,7 +1116,7 @@ export default function ViewClassModal({ classId, onClose }: ViewClassModalProps
                           borderRadius: 8,
                           cursor: 'pointer',
                           transition: 'all 0.15s',
-                          background: isSelected ? 'var(--orange-light)' : 'white',
+                          background: isSelected ? 'var(--soft-bg)' : 'white',
                           border: isSelected ? '1.5px solid var(--orange)' : '1.5px solid var(--border)',
                           color: 'var(--text)',
                         }}
@@ -1134,7 +1134,7 @@ export default function ViewClassModal({ classId, onClose }: ViewClassModalProps
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', background: isSelected ? 'var(--orange)' : 'var(--orange-light)', color: isSelected ? 'white' : 'var(--orange)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
+                          <div style={{ width: 28, height: 28, borderRadius: '50%', background: isSelected ? 'var(--orange)' : 'var(--soft-bg)', color: isSelected ? 'white' : 'var(--orange)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
                             {m.full_name.substring(0, 2).toUpperCase()}
                           </div>
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, minWidth: 0 }}>
@@ -1444,7 +1444,7 @@ export default function ViewClassModal({ classId, onClose }: ViewClassModalProps
                       marginLeft: 4,
                       transition: 'all 0.15s'
                     }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--orange-light)'}
+                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--soft-bg)'}
                     onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
                   >
                     <AdminIcon name="edit" size={11} />
@@ -1583,7 +1583,7 @@ export default function ViewClassModal({ classId, onClose }: ViewClassModalProps
 
                 return (
                   <div key={`${user.id}-${idx}`} style={{ display: 'flex', alignItems: 'center', padding: '10px 14px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, gap: 12 }}>
-                     <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--orange-light)', color: 'var(--orange)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, overflow: 'hidden', flexShrink: 0 }}>
+                     <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--soft-bg)', color: 'var(--orange)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, overflow: 'hidden', flexShrink: 0 }}>
                        {user.avatar_url ? (
                           <img src={user.avatar_url} alt={user.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                        ) : (

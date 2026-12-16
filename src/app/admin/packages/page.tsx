@@ -382,7 +382,7 @@ export default function AdminPackagesPage() {
                       fontWeight: 700,
                       padding: '3px 8px',
                       borderRadius: 99,
-                      background: 'var(--orange-light)',
+                      background: 'var(--soft-bg)',
                       color: 'var(--orange)',
                       border: '1.5px solid var(--orange-mid)',
                       whiteSpace: 'nowrap',

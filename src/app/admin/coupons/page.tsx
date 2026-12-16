@@ -284,7 +284,7 @@ export default function CouponsPage() {
               <div>
                 <span style={{
                   fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 99,
-                  background: c.discount_type === '2_for_1' ? '#FDF0E8' : c.discount_type === 'percentage' ? '#E6F7F4' : '#E8F1FD',
+                  background: c.discount_type === '2_for_1' ? '#F3F4F6' : c.discount_type === 'percentage' ? '#E6F7F4' : '#E8F1FD',
                   color: c.discount_type === '2_for_1' ? 'var(--orange)' : c.discount_type === 'percentage' ? '#0F8B76' : '#2563EB',
                   border: '1.5px solid',
                   borderColor: c.discount_type === '2_for_1' ? 'var(--orange-mid)' : c.discount_type === 'percentage' ? '#BFECDF' : '#BFDBFE',

@@ -291,7 +291,7 @@ export default function ClassesPage() {
                                                 ? 'bg-primary-container border-primary-container text-white opacity-70 cursor-wait'
                                                 : userBookings[c.id]
                                                 ? 'bg-green-500 border-green-500 text-white hover:bg-green-600 hover:border-green-600 shadow-md shadow-green-500/20'
-                                                : 'bg-primary-container/10 border-primary-container text-primary-container hover:bg-primary-container hover:text-white'
+                                                : 'bg-gray-100 border-primary-container text-primary hover:bg-primary-container hover:text-white'
                                             }`}
                                         >
                                             {isFinished ? 'Finalizada' : navigatingTo === c.id ? 'Cargando...' : (userBookings[c.id] ? 'Reservada' : 'Reservar')}

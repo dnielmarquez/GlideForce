@@ -100,7 +100,7 @@ export default function LoginPage() {
 
                         {resentEmail ? (
                             <section className="bg-white p-8 rounded-2xl ios-shadow space-y-6 border border-surface-container text-center">
-                                <div className="w-16 h-16 bg-primary-container/10 rounded-full flex items-center justify-center mx-auto">
+                                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto">
                                     <span className="material-symbols-outlined text-primary-container text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>
                                         mark_email_unread
                                     </span>

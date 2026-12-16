@@ -87,7 +87,7 @@ export default function SettingsPage() {
         {/* ── Studio info ─────────────────────────────────────────────── */}
         <div className="settings-card">
           <div className="settings-card-header">
-            <div className="settings-card-icon" style={{ background: 'var(--orange-light)', color: 'var(--orange)' }}>
+            <div className="settings-card-icon" style={{ background: 'var(--soft-bg)', color: 'var(--orange)' }}>
               <AdminIcon name="home" size={16} />
             </div>
             <div>

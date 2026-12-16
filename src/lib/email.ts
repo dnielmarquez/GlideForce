@@ -384,8 +384,8 @@ export async function sendClassReminderEmail(
           Te recordamos que tienes una clase programada para <strong>hoy</strong>. ¡Estamos listos para entrenar contigo!
         </p>
 
-        <div style="background-color: #FEF0E6; border-left: 4px solid #ea7034; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: left;">
-          <h3 style="color: #ea7034; font-size: 16px; font-weight: 800; margin: 0 0 10px 0;">${session.title}</h3>
+        <div style="background-color: #F3F4F6; border-left: 4px solid #ea7034; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: left;">
+          <h3 style="color: #B4501F; font-size: 16px; font-weight: 800; margin: 0 0 10px 0;">${session.title}</h3>
           <table style="width: 100%; font-size: 14px; border-collapse: collapse; color: #555;">
             <tr>
               <td style="padding: 4px 0; font-weight: 700; width: 100px;">Entrenadora:</td>
@@ -477,7 +477,7 @@ export async function sendStarsExpiringEmail(
           Reserva tus clases antes de esa fecha para no perderlas.
         </p>
 
-        <div style="background-color: #FEF0E6; border-left: 4px solid #ea7034; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: left; font-size: 14px; color: #555;">
+        <div style="background-color: #F3F4F6; border-left: 4px solid #ea7034; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: left; font-size: 14px; color: #555;">
           Recuerda que las sesiones tienen una vigencia de 60 días a partir de su compra o asignación.
         </div>
 

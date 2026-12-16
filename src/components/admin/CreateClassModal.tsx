@@ -343,7 +343,7 @@ export default function CreateClassModal({ initialDate, initialTime, onClose, on
           {step === 3 && (
             <>
               {/* Preview card */}
-              <div style={{ background: colorObj?.bg ?? 'var(--orange-light)', borderRadius: 14, padding: '18px 20px', borderLeft: `4px solid ${colorObj?.hex ?? 'var(--orange)'}` }}>
+              <div style={{ background: colorObj?.bg ?? 'var(--soft-bg)', borderRadius: 14, padding: '18px 20px', borderLeft: `4px solid ${colorObj?.hex ?? 'var(--orange)'}` }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: colorObj?.text ?? 'var(--orange)', letterSpacing: '-0.3px' }}>
                   {form.title || 'Sin título'}
                 </div>
@@ -388,7 +388,7 @@ export default function CreateClassModal({ initialDate, initialTime, onClose, on
                       </div>
                     ))}
                   </div>
-                  <div style={{ marginTop: 14, padding: '10px 14px', background: 'var(--orange-light)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ marginTop: 14, padding: '10px 14px', background: 'var(--soft-bg)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>Total de clases a crear</span>
                     <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--orange)' }}>{count}</span>
                   </div>

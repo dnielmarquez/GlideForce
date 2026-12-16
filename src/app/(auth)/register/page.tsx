@@ -126,7 +126,7 @@ export default function RegisterPage() {
                             <h2 className="text-3xl font-black text-on-surface">Verifica tu correo</h2>
                         </div>
                         <div className="w-full max-w-md mx-auto space-y-6 text-center">
-                            <div className="bg-primary-container/10 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 animate-in zoom-in duration-500">
+                            <div className="bg-gray-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 animate-in zoom-in duration-500">
                                 <span className="material-symbols-outlined text-primary-container text-5xl">mark_email_unread</span>
                             </div>
                             <h2 className="text-2xl font-black text-on-surface">Revisa tu bandeja</h2>
