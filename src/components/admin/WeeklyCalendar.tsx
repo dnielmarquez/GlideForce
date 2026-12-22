@@ -1,12 +1,13 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import type { GFClass } from '@/lib/admin/types';
 import { CLASS_COLORS, DAYS_OF_WEEK } from '@/lib/admin/constants';
 import { getClassesForDayHour, formatHour, formatClassTime } from '@/lib/admin/utils';
 import { useAdmin } from '@/lib/admin/AdminContext';
 
-const HOURS = Array.from({ length: 15 }, (_, i) => i + 6).filter((h) => h < 10 || h >= 17); // 6am-9am & 5pm-8pm (excludes 10am-4pm)
+const ALL_HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6am – 9pm
+const isRegularHour = (h: number) => (h >= 6 && h < 10) || (h >= 17 && h <= 20); // 6am-9am & 5pm-8pm
 
 interface WeeklyCalendarProps {
   weekStart: Date;
@@ -23,9 +24,30 @@ export default function WeeklyCalendar({ weekStart, classes, onCellClick, onEven
     return d;
   });
   const { instructors } = useAdmin();
+  const [showAllHours, setShowAllHours] = useState(false);
+
+  // Off-hours (10am-4pm, 9pm) are hidden by default, but any hour that has a class
+  // this week is always shown, and the admin can reveal every hour to schedule there.
+  const weekDates = new Set(days.map((d) => d.toISOString().split('T')[0]));
+  const hoursWithClasses = new Set(
+    classes.filter((c) => weekDates.has(c.date)).map((c) => parseInt(c.time.split(':')[0], 10))
+  );
+  const hours = ALL_HOURS.filter((h) => showAllHours || isRegularHour(h) || hoursWithClasses.has(h));
+  const hiddenCount = ALL_HOURS.length - hours.length;
 
   return (
     <div className="cal-grid-wrap">
+      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '6px 10px' }}>
+        <button
+          type="button"
+          onClick={() => setShowAllHours((v) => !v)}
+          className="btn-secondary"
+          style={{ padding: '5px 12px', fontSize: 12, margin: 0 }}
+        >
+          {showAllHours ? 'Ocultar horas sin clases' : `Mostrar todas las horas${hiddenCount > 0 ? ` (+${hiddenCount})` : ''}`}
+        </button>
+      </div>
+
       {/* Day headers */}
       <div className="cal-day-headers">
         <div className="cal-day-header" />
@@ -44,7 +66,7 @@ export default function WeeklyCalendar({ weekStart, classes, onCellClick, onEven
 
       {/* Time grid */}
       <div className="cal-body">
-        {HOURS.map((hour) => (
+        {hours.map((hour) => (
           <Fragment key={`hour-row-${hour}`}>
             <div className="cal-time-slot">{formatHour(hour)}</div>
             {days.map((d, di) => {

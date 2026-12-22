@@ -39,12 +39,29 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, [supabase]);
 
   const refreshClasses = useCallback(async () => {
-    const { data } = await supabase
-      .from('class_sessions')
-      .select('*, instructors(*), bookings(status)')
-      .neq('status', 'cancelled');
-    
-    if (data) {
+    // Supabase returns at most 1000 rows per request, so page through all sessions;
+    // otherwise later dates (e.g. December) silently disappear from the calendar.
+    const PAGE_SIZE = 1000;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const data: any[] = [];
+    for (let from = 0; ; from += PAGE_SIZE) {
+      const { data: page, error } = await supabase
+        .from('class_sessions')
+        .select('*, instructors(*), bookings(status)')
+        .neq('status', 'cancelled')
+        .order('date', { ascending: true })
+        .order('start_time', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + PAGE_SIZE - 1);
+      if (error) {
+        console.error('[AdminContext] Error loading classes:', error);
+        return;
+      }
+      data.push(...(page ?? []));
+      if (!page || page.length < PAGE_SIZE) break;
+    }
+
+    {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       setClasses((data as any[]).map((c) => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
